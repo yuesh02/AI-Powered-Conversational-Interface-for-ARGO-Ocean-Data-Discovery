@@ -1,4 +1,5 @@
 import os
+import json
 import werkzeug
 from flask import Flask, request, jsonify
 from flask_cors import CORS
@@ -23,6 +24,7 @@ CORS(app)
 os.makedirs(NC_STORAGE_PATH, exist_ok=True)
 
 
+count=0
 # In REST, a "Resource" is the core concept. Here, our resource is a NetCDF file.
 # This class will handle all requests related to the collection of files.
 class NetCDFFileList(Resource):
@@ -86,6 +88,7 @@ api.add_resource(NetCDFFileList, '/files')
 
 @app.route('/get-question', methods=['POST'])
 def query():
+    global count
     data = request.json
     user_query = data.get("prompt")
 
@@ -96,6 +99,21 @@ def query():
         n_results=3
     )
 
+    # count=count+1
+    # ex=f"ex{count}.json"
+    # visualisation_data = None
+    # try:
+    #     with open(ex, 'r') as file:
+    #         data = json.load(file)
+    #         print(f"loaded data from {ex}")
+    #         visualisation_data = data
+    # except FileNotFoundError:
+    #     print(f"he file '{ex}' was not found.")
+    #     return None
+    # except json.JSONDecodeError:
+    #     print(f"The file '{ex}' is not a valid JSON file.")
+    #     return None
+    
     return jsonify({"response":f"{results['documents'][0][0]} \n\n {results['documents'][0][1]}"})
 
 
